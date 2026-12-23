@@ -3,7 +3,7 @@
  * cache-first。中身を更新したら CACHE の数字を上げてください（例 v1 -> v2）。
  * 図(figure)は問題データに埋め込まれているので、data の9本を入れれば全てオフラインで動く。
  */
-var CACHE = "mathtr-v7";
+var CACHE = "mathtr-v8";
 var ASSETS = [
   "./",
   "./index.html",
@@ -34,7 +34,8 @@ self.addEventListener("activate", function(e){
   e.waitUntil(
     caches.keys().then(function(keys){
       return Promise.all(keys.map(function(k){
-        if(k !== CACHE) return caches.delete(k);
+        // 消すのは自分の古い箱だけ。同じ置き場(GitHub Pages)のほかのアプリや SOYOAI の AI本体の箱を消さない(2026-12-23)
+        if(k.indexOf('mathtr-v') === 0 && k !== CACHE) return caches.delete(k);
       }));
     }).then(function(){ return self.clients.claim(); })
   );
