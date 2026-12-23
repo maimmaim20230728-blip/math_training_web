@@ -190,6 +190,37 @@
   .unit-review{font-size:14px; padding:12px 14px; min-height:48px; margin:-3px 0 0;}
   .units-foot,.browse-foot{margin-top:auto; padding-top:14px; text-align:center;}
 
+  /* 直近7日のグラフ */
+  .week{border-top:1px solid var(--line); margin-top:6px; padding-top:8px;}
+  .week-sum{margin:0 0 2px; font-size:14px; color:var(--ink-soft);}
+  .wk-svg{display:block; width:100%; height:auto;}
+  .wk-bar{fill:var(--brand);}
+  .wk-zero{fill:var(--line);}
+  .wk-txt{fill:var(--ink-soft); font-size:10px; font-family:inherit; font-variant-numeric:tabular-nums;}
+  .wk-n{fill:var(--ink); font-weight:700;}
+  .wk-today{fill:var(--brand-dark); font-weight:800;}
+  /* 単元の一覧の「もういちど」の印 */
+  .again{display:inline-block; margin-left:6px; padding:0 8px; font-size:11.5px; font-weight:700; line-height:1.7; white-space:nowrap;
+    color:var(--warn-ink); background:var(--accent-soft); border:1px solid var(--warn-line); border-radius:999px; vertical-align:1px;}
+
+  /* 読み上げ・計算メモ */
+  .q-tools{display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin:0 0 10px;}
+  .toolbtn{border:1.5px solid var(--line); background:var(--card); color:var(--brand-dark); border-radius:999px;
+    font-family:inherit; font-size:14px; font-weight:700; padding:8px 16px; min-height:44px; cursor:pointer;}
+  .toolbtn[hidden]{display:none;}
+  .toolbtn[aria-pressed="true"],.toolbtn[aria-expanded="true"]{background:var(--brand-soft); border-color:var(--brand-dark);}
+  .memo{display:none; margin:0 0 14px;}
+  .memo.show{display:block;}
+  .memo-canvas{display:block; width:100%; height:240px; background:var(--card); border:2px solid var(--line); border-radius:12px;
+    touch-action:none; cursor:crosshair; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
+  .memo-bar{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;}
+  .memo-bar button{flex:1 1 auto; min-height:44px; min-width:44px; padding:6px 10px; font-family:inherit; font-size:14px; font-weight:700;
+    color:var(--ink); background:var(--card); border:2px solid var(--line); border-radius:10px; cursor:pointer;}
+  .memo-bar button[aria-pressed="true"]{background:var(--brand-soft); border-color:var(--brand-dark); color:var(--brand-dark);}
+  .memo-bar button[aria-pressed="true"]::before{content:"✓ ";}
+  .memo-bar button:disabled{opacity:.45; cursor:default;}
+  .memo-note{margin:6px 0 0; font-size:12.5px; color:var(--ink-soft);}
+
   /* ============ 出題 ============ */
   .q-text{font-size:16px; line-height:1.85; white-space:pre-wrap; text-align:left;
     overflow-wrap:anywhere; margin:0 0 14px;}
@@ -410,6 +441,10 @@
       <div class="stat-row"><span>小学校の算数</span><b id="home-e">まだなし</b></div>
       <div class="stat-row"><span>中学校の数学</span><b id="home-j">まだなし</b></div>
       <div class="stat-row" id="home-hint-row"><span>ヒントを見た回数</span><b id="home-hint">0</b></div>
+      <div class="week">
+        <p class="week-sum" id="week-sum">直近7日: まだなし</p>
+        <div id="week-chart"></div>
+      </div>
     </div>
 
     <p class="warn" id="data-warn"></p>
@@ -439,7 +474,7 @@
         <div class="foot-right">
           <button class="rubybtn" id="fs-btn" type="button" title="問題・選択肢・解説の文字の大きさを変える" aria-label="文字の大きさ ふつう。押すと変わります">文字 ふつう</button>
           <button class="rubybtn on" id="ruby-btn" title="小学校の範囲のふりがなを出す/消す" aria-pressed="true">ふりがな あり</button>
-          <span class="ver" id="app-version">v0.2.5</span>
+          <span class="ver" id="app-version">v0.2.6</span>
           <button class="iconbtn small" id="theme-btn" title="夜の色にする" aria-label="配色を切り替える" aria-pressed="false">🌙</button>
         </div>
       </div>
@@ -499,9 +534,24 @@
       <div class="spacer"></div>
       <span class="pill acc" id="q-level"></span>
     </div>
+    <div class="q-tools">
+      <button class="toolbtn" id="speak-btn" type="button" aria-pressed="false" hidden>🔊 読み上げる</button>
+      <button class="toolbtn" id="memo-btn" type="button" aria-expanded="false" aria-controls="memo">✏️ 計算メモ</button>
+    </div>
     <div class="q-text" id="q-text"></div>
     <div class="figbox" id="q-fig" role="button" aria-label="図を大きく見る"></div>
     <div class="tblbox" id="q-tbl"></div>
+    <div class="memo" id="memo">
+      <canvas class="memo-canvas" id="memo-canvas" role="img" aria-label="計算メモを書くところ"></canvas>
+      <div class="memo-bar">
+        <button type="button" id="memo-pen" aria-pressed="true">ペン</button>
+        <button type="button" id="memo-era" aria-pressed="false">消しゴム</button>
+        <button type="button" id="memo-undo">元に戻す</button>
+        <button type="button" id="memo-clear">ぜんぶ消す</button>
+        <button type="button" id="memo-close">閉じる</button>
+      </div>
+      <p class="memo-note">次の問題へ進むと 消えます。保存はしません。</p>
+    </div>
     <div class="choices" id="q-choices"></div>
     <div class="easy-tools" id="easy-tools">
       <p class="easy-retry" id="easy-retry" aria-live="polite"></p>
@@ -606,7 +656,7 @@
 (function(){
   "use strict";
 
-  var VERSION="0.2.5";
+  var VERSION="0.2.6";
   var STORAGE_KEY="mathtr.save.v1";
   var THEME_KEY="mathtr.theme.v1";                      // 学習記録とは別キー＝リセットでは消えない
   var RUBY_KEY="mathtr.ruby.v1";
@@ -633,7 +683,7 @@
 
   var DATA=window.MT_DATA||{};
 
-  var save={ answers:{}, best:{}, decks:{}, hints:{} };   // hints: qid -> ヒントを見た回数(やさしいモード)
+  var save={ answers:{}, best:{}, decks:{}, hints:{}, days:{} };   // hints: qid -> ヒントを見た回数(やさしいモード)。days: 日付 -> {n:解いた数, c:正解の数}
   var reviewUnit=null;  // 復習を単元に絞っているときの単元id(全体の復習は null)
   var mode=null;       // "unit" | "level" | "challenge" | "review" | "browse"
   var deckKey=null;     // 練習デッキの識別 "unit:e3_u01" / "level:e3"
@@ -665,6 +715,7 @@
         if(s.best&&typeof s.best==="object"&&!Array.isArray(s.best)) save.best=s.best;
         if(s.decks&&typeof s.decks==="object"&&!Array.isArray(s.decks)) save.decks=s.decks;
         if(s.hints&&typeof s.hints==="object"&&!Array.isArray(s.hints)) save.hints=s.hints;
+        if(s.days&&typeof s.days==="object"&&!Array.isArray(s.days)) save.days=s.days;
       }
     }catch(e){}
   }
@@ -1038,11 +1089,298 @@
   function record(qid, ok){
     var a=save.answers[qid]||{c:0,w:0,last:0};
     if(ok){ a.c=(a.c||0)+1; a.last=1; } else { a.w=(a.w||0)+1; a.last=0; }
-    save.answers[qid]=a; persist();
+    save.answers[qid]=a;
+    // 直近7日のグラフ用に、その日に解いた数と正解の数だけ数える(この端末の中だけ)
+    var dk=dayKey(new Date()), dd=save.days[dk]||{n:0,c:0};
+    dd.n=(dd.n||0)+1; if(ok) dd.c=(dd.c||0)+1;
+    save.days[dk]=dd;
+    var dks=Object.keys(save.days).sort();
+    while(dks.length>40) delete save.days[dks.shift()];
+    persist();
+  }
+  function dayKey(d){ return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
+  // 今日をふくむ7日ぶん(古い日から)
+  function weekStats(){
+    var out=[], now=new Date();
+    for(var i=6;i>=0;i--){
+      var d=new Date(now.getFullYear(), now.getMonth(), now.getDate()-i);
+      var r=save.days[dayKey(d)]||{}, n=Math.max(0,parseInt(r.n,10)||0);
+      out.push({ md:(d.getMonth()+1)+"/"+d.getDate(), wd:"日月火水木金土".charAt(d.getDay()), n:n, today:(i===0) });
+    }
+    return out;
+  }
+  function renderWeek(){
+    var w=weekStats(), tn=0, mx=0;
+    w.forEach(function(x){ tn+=x.n; if(x.n>mx) mx=x.n; });
+    el("week-sum").textContent = tn ? "直近7日: "+tn+"問" : "直近7日: まだなし";
+    var base=60, maxH=38, svg="", label=[];
+    w.forEach(function(x,i){
+      var cx=i*40+20, h=x.n?Math.max(3,Math.round(x.n/mx*maxH)):0;
+      svg+= x.n
+        ? '<rect class="wk-bar" x="'+(cx-11)+'" y="'+(base-h)+'" width="22" height="'+h+'" rx="3"/>'
+          +'<text class="wk-txt wk-n" x="'+cx+'" y="'+(base-h-3)+'" text-anchor="middle">'+x.n+'</text>'
+        : '<rect class="wk-zero" x="'+(cx-11)+'" y="'+(base-2)+'" width="22" height="2" rx="1"/>';
+      svg+='<text class="wk-txt'+(x.today?' wk-today':'')+'" x="'+cx+'" y="75" text-anchor="middle">'+x.wd+'</text>';
+      label.push(x.md+"は"+(x.n?x.n+"問":"なし"));
+    });
+    el("week-chart").innerHTML='<svg class="wk-svg" viewBox="0 0 280 82" role="img" aria-label="直近7日に解いた問題数。'+label.join('、')+'">'+svg+'</svg>';
+  }
+  // 5問以上 答えていて、正解が6割に届かない単元(単元の一覧に「もういちど」の印)
+  function againUnit(pool){
+    var c=0, w=0;
+    pool.forEach(function(qid){ var a=save.answers[qid]; if(a){ c+=(a.c||0); w+=(a.w||0); } });
+    return c+w>=5 && c*100<(c+w)*60;
+  }
+
+  /* ---- 問題文を「読む文」にする(読み上げ用・2026-12-23) ----
+     ＋−×÷・分数・小数・累乗・√・図形の記号・英字を日本語の言葉にしてから、読み上げに渡す。
+     言葉にできない記号が残る問題は null(読み上げのボタンを出さない) */
+  var SAY_LETTER={ a:"エー", b:"ビー", c:"シー", d:"ディー", e:"イー", f:"エフ", g:"ジー", h:"エイチ", i:"アイ", j:"ジェー", k:"ケー", l:"エル", m:"エム",
+    n:"エヌ", o:"オー", p:"ピー", q:"キュー", r:"アール", s:"エス", t:"ティー", u:"ユー", v:"ブイ", w:"ダブリュー", x:"エックス", y:"ワイ", z:"ゼット", "ℓ":"エル" };
+  var SAY_UNIT={ mm:"ミリメートル", cm:"センチメートル", m:"メートル", km:"キロメートル", mg:"ミリグラム", g:"グラム", kg:"キログラム", t:"トン",
+    mL:"ミリリットル", dL:"デシリットル", L:"リットル", kL:"キロリットル", kcal:"キロカロリー" };
+  var SAY_SIGN={ "×":" かける ", "÷":" わる ", "=":" イコール ", "≡":" 合同 ", "∥":" へいこう ", "⊥":" すいちょく ", "∠":"かく", "○":"まる", "●":"くろまる",
+    "★":"ほし", "↑":"やじるし", "〜":"から", "・":"、", "√":"ルート", "π":"パイ", "°":"度", "℃":"度", "%":"パーセント", "?":"はてな",
+    "…":"、", "①":"まる1", "②":"まる2", ",":"、", "\u0002":" かっこ ", "\u0003":" かっことじ " };
+  // ふりがなは基本は漢字のまま読ませる。1字だけだと読みちがえやすいものは、ふりがなのほうを読む
+  var SAY_RUBY={ "角":"かく", "辺":"へん", "表":"ひょう", "空":"から" };
+  function sayPlain(t, noMeter){
+    // 単位だけ・日本語の入ったかっこは ひと息、式のかっこは「かっこ」と読む
+    var before;
+    do{
+      before=t;
+      t=t.replace(/\(([^()]*)\)/g, function(m, c){
+        var u=c.match(/^\s*(mm|cm|km|m|kg|g|mL|dL|L)(\^\d)?\s*$/);
+        if(u) return "、"+SAY_UNIT[u[1]]+(u[2]||"")+"、";
+        return /[ぁ-ゖァ-ヺ一-鿿]/.test(c) ? "、"+c+"、" : "\u0002"+c+"\u0003";
+      });
+    }while(t!==before);
+    // 「( )」は穴うめの場所。「○・× をつけた」の × は かけ算ではない
+    t=t.replace(/\u0002\s*\u0003/g, "かっこ").replace(/(○[^×]*)×(?=\s*を)/g, "$1ばつ");
+    // 変域 「a≦x≦b」(直前に「xの変域が」とあるときは「xは」を重ねない)
+    t=t.replace(/([a-z])(\s*の変域[がは]\s*)([−\-]?\d+)\s*≦\s*\1\s*≦\s*([−\-]?\d+)/g, "$1$2$3以上 $4以下");
+    t=t.replace(/([−\-]?\d+)\s*≦\s*([a-z])\s*≦\s*([−\-]?\d+)/g, "$2は $1以上 $3以下");
+    // 立体の名前の線(O−ABCD など)は引き算ではない
+    t=t.replace(/([A-Z])−([A-Z])/g, "$1、$2");
+    // 符号と たし算・ひき算。前に数や文字があれば たす・ひく、なければ プラス・マイナス
+    t=t.replace(/[+−]/g, function(op, at, all){
+      var p=all.slice(0,at).replace(/\s+$/,"").slice(-1);
+      var two=/[0-9A-Za-zℓπ□△○°%'億万兆円\u0001\u0003]/.test(p);
+      return op==="+" ? (two?" たす ":" プラス ") : (two?" ひく ":" マイナス ");
+    });
+    // 比(3:5)は「たい」。直線の名前のあとの「:」は ひと息
+    t=t.replace(/([0-9□○\u0001])\s*:\s*(?=[0-9□○\u0001])/g, "$1たい").replace(/:/g, "、");
+    // 英字: 単位か、文字(エックス・エービーシー)か
+    t=t.replace(/([A-Za-zℓ]+)('*)/g, function(m, run, dash, at, all){
+      var left=all.slice(0,at).replace(/\s+$/,""), tail=dash?new Array(dash.length+1).join("ダッシュ"):"";
+      if(/^(mm|cm|km|mg|kg|mL|dL|kL|kcal)$/.test(run)) return SAY_UNIT[run]+tail;
+      var vu=run.match(/^([xyab])(cm|km|kcal|m|L|g)$/);
+      if(vu) return SAY_LETTER[vu[1]]+" "+SAY_UNIT[vu[2]];
+      if(/^(m|g|L|t)$/.test(run) && !(run==="m" && noMeter) && /([0-9何□○π\u0001\u0003]|(^|[^A-Za-z])[xyab])$/.test(left)) return SAY_UNIT[run];
+      var out="";
+      for(var i=0;i<run.length;i++) out+=SAY_LETTER[run.charAt(i)] || SAY_LETTER[run.charAt(i).toLowerCase()] || run.charAt(i);
+      return out+tail;
+    });
+    // 累乗: 長さの単位は 平方・立方、そのほかは「の 2じょう」
+    t=t.replace(/(ミリメートル|センチメートル|キロメートル|メートル)\^([23])/g, function(m, u, n){ return (n==="2"?"平方":"立方")+u; });
+    t=t.replace(/\^(\d+)/g, "の$1じょう");
+    t=t.replace(/△\s*(?=[エビシデイフジアケオピキユブダゼ])/g, "三角形").replace(/△/g, "さんかく");
+    t=t.replace(/(\d)□(?=\d)/g, "$1、しかく、").replace(/(\d)□/g, "$1、しかく").replace(/□(?=\d)/g, "しかく、").replace(/□/g, "しかく");
+    t=t.replace(/[×÷=≡∥⊥∠○●★↑〜・√π°℃%?…①②,\u0002\u0003]/g, function(c){ return SAY_SIGN[c]; });
+    return t;
+  }
+  function speechText(html){
+    var s=String(html||"");
+    s=s.replace(/<ruby>([^<]*)<rt>([^<]*)<\/rt><\/ruby>/g, function(m, k, r, at, all){
+      if(!SAY_RUBY[k] || SAY_RUBY[k]!==r) return k;
+      var p=all.slice(0,at), n=all.slice(at+m.length);
+      return (/(\d|[一-鿿]|<\/ruby>)$/.test(p) || /^([一-鿿]|<ruby>)/.test(n)) ? k : r;
+    });
+    var plain=s.replace(/<[^>]*>/g,"");
+    var noMeter=/m、n\s*を整数/.test(plain);   // 「整数 m、n」の m はメートルではない
+    // 大きい数の「読み方」を聞く問題は、声に出すと それが答えになるので読まない
+    if(/読み方/.test(plain) && /\d{4,}/.test(plain)) return null;
+    s=s.replace(/<sup>([^<]*)<\/sup>/g, "^$1");
+    var fr=[];
+    s=s.replace(/<span class="frac"><span class="n">([^<]*)<\/span><span class="d">([^<]*)<\/span><\/span>/g, function(m, a, b){
+      fr.push([a,b]); return "\u0001"+(fr.length-1)+"\u0001";
+    });
+    if(/<[^>]*>/.test(s)) return null;   // 知らない書き方が混じる問題は読まない
+    s=s.replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,"&")
+       .replace(/（/g,"(").replace(/）/g,")").replace(/°C/g,"℃");
+    s=s.replace(/(\d+)割(\d+)分/g, "$1わり$2ぶ");       // 歩合の「分」は「ぶ」(時間の「ふん」ではない)
+    if(/硬貨|コイン/.test(plain)) s=s.replace(/表(?=が|と裏)/g, "おもて");   // コインの「表」は「ひょう」ではない
+    s=sayPlain(s, noMeter);
+    var part=function(x){
+      var y=sayPlain(x, noMeter);
+      return (/[+−]/.test(x.slice(1)) && !/^\(.*\)$/.test(x)) ? " かっこ "+y+" かっことじ " : y;
+    };
+    s=s.replace(/(\d?)\s*\u0001(\d+)\u0001/g, function(m, whole, i){
+      var f=fr[+i];
+      return (whole?whole+"と":"")+part(f[1])+"ぶんの"+part(f[0]);
+    });
+    s=s.replace(/[ \t　]*\n\s*/g, "\n").replace(/([。、？?」])\n/g, "$1").replace(/\n/g, "。");
+    s=s.replace(/[ \t　]+/g, " ").replace(/ ?([、。]) ?/g, "$1").replace(/、{2,}/g, "、").replace(/、。/g, "。").replace(/。[、。]+/g, "。").replace(/^[ 、。]+|[ 、]+$/g, "");
+    if(!s || !/^([ぁ-ゖァ-ヺー一-鿿々0-9 、。「」？！]|\d\.(?=\d))*$/.test(s)) return null;
+    return s;
+  }
+  /* ---- 問題文の読み上げ(2026-12-23) ----
+     Play版(WebView)は speechSynthesis が無いので、Capacitor.Plugins.TextToSpeech を使う。Web版は speechSynthesis。
+     どちらも無い端末と、言葉にできない問題では、ボタンを出さない。自動では鳴らさない */
+  var speaking=false, speakToken=0, speakText=null;
+  function nativeTts(){
+    try{
+      var c=window.Capacitor;
+      if(!isNativeApp() || (typeof c.isPluginAvailable==="function" && !c.isPluginAvailable("TextToSpeech"))) return null;
+      var p=c.Plugins && c.Plugins.TextToSpeech;
+      return (p && typeof p.speak==="function") ? p : null;
+    }catch(e){ return null; }
+  }
+  function webTts(){
+    try{ return (window.speechSynthesis && typeof window.SpeechSynthesisUtterance==="function") ? window.speechSynthesis : null; }catch(e){ return null; }
+  }
+  function updateSpeakBtn(){
+    var b=el("speak-btn"); if(!b) return;
+    b.hidden=!(speakText && (nativeTts() || webTts()));
+    b.textContent=speaking ? "⏹ とめる" : "🔊 読み上げる";
+    b.setAttribute("aria-pressed", speaking?"true":"false");
+  }
+  function stopSpeak(){
+    speakToken++;
+    if(!speaking) return;
+    speaking=false;
+    try{
+      var nt=nativeTts();
+      if(nt){ var p=nt.stop(); if(p && p.catch) p.catch(function(){}); }
+      else { var w=webTts(); if(w) w.cancel(); }
+    }catch(e){}
+    updateSpeakBtn();
+  }
+  function startSpeak(text){
+    var my=++speakToken;
+    speaking=true; updateSpeakBtn();
+    var done=function(){ if(my===speakToken){ speaking=false; updateSpeakBtn(); } };
+    var fail=function(){ if(my===speakToken){ done(); toast("読み上げできませんでした"); } };
+    var nt=nativeTts();
+    if(nt){
+      Promise.resolve().then(function(){ return nt.stop(); }).catch(function(){})
+        .then(function(){ return (my===speakToken) ? nt.speak({ text:text, lang:"ja-JP", rate:0.9, pitch:1.0, volume:1.0 }) : null; })
+        .then(done, fail);
+      return;
+    }
+    var w=webTts();
+    if(!w){ done(); return; }
+    try{
+      var u=new window.SpeechSynthesisUtterance(text);
+      u.lang="ja-JP"; u.rate=0.9;
+      u.onend=done; u.onerror=fail;
+      w.cancel(); w.speak(u);
+    }catch(e){ fail(); }
+  }
+  function toggleSpeak(){
+    if(speaking){ stopSpeak(); return; }
+    if(speakText) startSpeak(speakText);
+  }
+
+  /* ---- 計算メモ(指やペンで書く・2026-12-23) ----
+     保存はしない。次の問題へ進むと消える。線は { t:"pen"|"era"|"clr", p:[x,y,…] } の並びで持ち、
+     「元に戻す」は最後の1つを外して描き直す(「ぜんぶ消す」も戻せる) */
+  var MEMO_H=240;
+  var memo={ strokes:[], tool:"pen", cur:null, id:null };
+  function memoOpen(){ return el("memo").classList.contains("show"); }
+  function memoCtx(){
+    var c=el("memo-canvas");
+    return (c && typeof c.getContext==="function") ? c.getContext("2d") : null;
+  }
+  function memoInk(){
+    try{ var v=window.getComputedStyle(document.documentElement).getPropertyValue("--ink"); return String(v).replace(/^\s+|\s+$/g,"")||"#22302d"; }
+    catch(e){ return "#22302d"; }
+  }
+  function memoStyle(x, t){
+    x.lineCap="round"; x.lineJoin="round";
+    x.globalCompositeOperation=(t==="era")?"destination-out":"source-over";
+    x.lineWidth=(t==="era")?24:2.6;
+    x.strokeStyle=memoInk();
+  }
+  // from 番目の点から先の線を引く(1点だけなら点を打つ)
+  function memoLine(x, s, from){
+    var p=s.p, i=Math.max(0, from);
+    memoStyle(x, s.t);
+    x.beginPath(); x.moveTo(p[i], p[i+1]);
+    if(p.length<=i+2) x.lineTo(p[i]+0.1, p[i+1]+0.1);
+    for(i+=2;i<p.length;i+=2) x.lineTo(p[i], p[i+1]);
+    x.stroke();
+  }
+  function memoRedraw(){
+    var x=memoCtx(), c=el("memo-canvas");
+    if(!x || !memoOpen() || !c.clientWidth) return;
+    var r=window.devicePixelRatio||1;
+    c.width=Math.round(c.clientWidth*r); c.height=Math.round(MEMO_H*r);   // 大きさを入れ直すと まっさらになる
+    if(x.setTransform) x.setTransform(r,0,0,r,0,0);
+    var from=0, i;
+    for(i=0;i<memo.strokes.length;i++) if(memo.strokes[i].t==="clr") from=i+1;
+    for(i=from;i<memo.strokes.length;i++) memoLine(x, memo.strokes[i], 0);
+  }
+  function memoHasInk(){
+    var n=memo.strokes.length;
+    return n>0 && memo.strokes[n-1].t!=="clr";
+  }
+  function memoButtons(){
+    el("memo-pen").setAttribute("aria-pressed", memo.tool==="pen"?"true":"false");
+    el("memo-era").setAttribute("aria-pressed", memo.tool==="era"?"true":"false");
+    el("memo-undo").disabled=(memo.strokes.length===0);
+    el("memo-clear").disabled=!memoHasInk();
+  }
+  function memoTool(t){ memo.tool=t; memoButtons(); }
+  function memoDown(x, y){
+    memo.cur={ t:memo.tool, p:[x,y] };
+    memo.strokes.push(memo.cur);
+    var g=memoCtx(); if(g) memoLine(g, memo.cur, 0);
+    memoButtons();
+  }
+  function memoMove(x, y){
+    if(!memo.cur) return;
+    memo.cur.p.push(x, y);
+    var g=memoCtx(); if(g) memoLine(g, memo.cur, memo.cur.p.length-4);
+  }
+  function memoUp(){ memo.cur=null; memo.id=null; }
+  function memoUndo(){ memoUp(); memo.strokes.pop(); memoRedraw(); memoButtons(); }
+  function memoClear(){ memoUp(); if(memoHasInk()) memo.strokes.push({ t:"clr", p:[] }); memoRedraw(); memoButtons(); }
+  function memoReset(){ memoUp(); memo.strokes=[]; memo.tool="pen"; memoButtons(); }
+  function setMemo(open){
+    el("memo").classList.toggle("show", !!open);
+    el("memo-btn").setAttribute("aria-expanded", open?"true":"false");
+    memoUp(); memoRedraw(); memoButtons();
+  }
+  function memoWire(){
+    var c=el("memo-canvas"); if(!c) return;
+    function at(e){ var r=c.getBoundingClientRect(); return [ Math.round((e.clientX-r.left)*10)/10, Math.round((e.clientY-r.top)*10)/10 ]; }
+    function stop(e){ if(e && e.preventDefault && e.cancelable!==false) e.preventDefault(); }
+    if(window.PointerEvent){
+      c.addEventListener("pointerdown", function(e){
+        if(memo.cur || e.button>0) return;             // 手のひらなど、2本目は数えない
+        stop(e); memo.id=e.pointerId;
+        try{ c.setPointerCapture(e.pointerId); }catch(x){}
+        var p=at(e); memoDown(p[0], p[1]);
+      });
+      c.addEventListener("pointermove", function(e){ if(e.pointerId!==memo.id) return; stop(e); var p=at(e); memoMove(p[0], p[1]); });
+      var end=function(e){ if(e.pointerId===memo.id) memoUp(); };
+      c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
+      return;
+    }
+    // 古い端末(PointerEvent が無い)は 指とマウスを別々に受ける
+    c.addEventListener("touchstart", function(e){ stop(e); if(memo.cur) return; var p=at(e.changedTouches[0]); memoDown(p[0], p[1]); }, {passive:false});
+    c.addEventListener("touchmove", function(e){ stop(e); var p=at(e.changedTouches[0]); memoMove(p[0], p[1]); }, {passive:false});
+    c.addEventListener("touchend", function(e){ stop(e); memoUp(); });
+    c.addEventListener("touchcancel", memoUp);
+    c.addEventListener("mousedown", function(e){ stop(e); var p=at(e); memoDown(p[0], p[1]); });
+    c.addEventListener("mousemove", function(e){ var p=at(e); memoMove(p[0], p[1]); });
+    window.addEventListener("mouseup", memoUp);
   }
 
   /* ---- 画面切替 ---- */
   function show(name){
+    if(name!=="quiz") stopSpeak();
     for(var k in screens){ if(screens[k]) screens[k].classList.toggle("active", k===name); }
     window.scrollTo(0,0);
   }
@@ -1052,6 +1390,7 @@
   }
   function goHome(){
     mode=null; current=null; fromScore=false;
+    memoReset(); setMemo(false);
     renderHome(); show("home");
   }
 
@@ -1067,6 +1406,7 @@
     var hs=hintTotal();
     el("home-hint").textContent = hs;
     el("home-hint-row").style.display = (easyOn || hs>0) ? "" : "none";
+    renderWeek();
 
     var n=wrongQids().length, rb=el("btn-review");
     rb.textContent="🔁 間違えた問題を復習 ("+n+"件)";
@@ -1142,6 +1482,9 @@
       // 練習の一覧だけ、その単元で「最後に解いたとき間違えた」問題の数と、そこだけの復習の入口を出す(2026-11-11)
       var wn=browsing ? 0 : wrongQids(u.id).length;
       sub.textContent=(u.domain?u.domain+"・":"")+n+"問"+(wn ? "・間違えた問題 "+wn+"件" : "");
+      if(!browsing && againUnit(pool)){
+        var ag=document.createElement("span"); ag.className="again"; ag.textContent="もういちど"; nm.appendChild(ag);
+      }
       body.appendChild(nm); body.appendChild(sub);
       var best=document.createElement("span"); best.className="ebest";
       best.textContent = n ? ("正解 "+doneCount(pool)+"/"+n) : "準備中";
@@ -1248,6 +1591,8 @@
 
   function renderQuestion(){
     var c=current, q=c.q;
+    stopSpeak(); memoReset();
+    speakText=speechText(q.question); updateSpeakBtn();
     setKindClass(c.tag);
     el("q-progress").textContent=progressLabel();
     el("q-level").textContent=LEVEL_NAME[q.level]||"";
@@ -1269,6 +1614,7 @@
     });
     prepareEasy();
     show("quiz");
+    memoRedraw();      // 開いたままのメモは、まっさらで出す
   }
 
   function isCorrect(q, num){ return num!=null && num===q.answer; }
@@ -1502,9 +1848,9 @@
   function closePick(){ el("pick-overlay").classList.remove("show"); }
 
   function resetProgress(){
-    askBox("学習記録(解答数・正答率・ベストスコア・出題の残り・ヒントを見た回数)をすべて消します。よろしいですか?", function(ok){
+    askBox("学習記録(解答数・正答率・ベストスコア・出題の残り・ヒントを見た回数・直近7日の問題数)をすべて消します。よろしいですか?", function(ok){
       if(!ok) return;
-      save={ answers:{}, best:{}, decks:{}, hints:{} };
+      save={ answers:{}, best:{}, decks:{}, hints:{}, days:{} };
       persist(); renderHome();
     });
   }
@@ -1515,10 +1861,10 @@
        答え(a)=問題ごとの [正解数, 不正解数, 最後の結果]・ベスト(b)・ヒントを見た回数(h)。出題の残りデッキは移さない
      ・戻すときは形を厳しく確かめ、読めない行は捨てる。確かめの窓のあと、いまの記録と入れ替える */
   var XFER_PREFIX="MATHTR1:";
-  var RE_QID=/^(e[1-6]|j[1-3])_\d{1,4}$/, RE_BESTKEY=/^ch:(e[1-6]|j[1-3])$/;
+  var RE_QID=/^(e[1-6]|j[1-3])_\d{1,4}$/, RE_BESTKEY=/^ch:(e[1-6]|j[1-3])$/, RE_DAY=/^\d{4}-\d\d-\d\d$/;
   function xferInt(v, max){ return (typeof v==="number" && isFinite(v) && v>=0 && v<=max && Math.floor(v)===v) ? v : null; }
   function encodeRecord(){
-    var o={ v:1, a:{}, b:{}, h:{} }, k;
+    var o={ v:1, a:{}, b:{}, h:{}, d:{} }, k;
     for(k in save.answers){
       var a=save.answers[k];
       if(!RE_QID.test(k) || !a) continue;
@@ -1528,16 +1874,21 @@
     }
     for(k in save.best){ var bv=xferInt(save.best[k],100); if(RE_BESTKEY.test(k) && bv!=null) o.b[k]=bv; }
     for(k in save.hints){ var hv=xferInt(save.hints[k],100000); if(RE_QID.test(k) && hv!=null) o.h[k]=hv; }
+    for(k in save.days){
+      var d=save.days[k]; if(!RE_DAY.test(k) || !d) continue;
+      var dn=xferInt(d.n||0,100000), dc=xferInt(d.c||0,100000);
+      if(dn!=null && dc!=null && dc<=dn) o.d[k]=[dn, dc];
+    }
     return XFER_PREFIX + btoa(JSON.stringify(o));     // 中身は英数字と記号だけなので btoa でよい
   }
-  // 読めれば {answers,best,hints,n}、読めなければ null
+  // 読めれば {answers,best,hints,days,n}、読めなければ null。days は、無い古い文字なら null
   function decodeRecord(text){
     var s=String(text||"").replace(/\s+/g,"");
     if(s.indexOf(XFER_PREFIX)!==0) return null;
     var o=null;
     try{ o=JSON.parse(atob(s.slice(XFER_PREFIX.length))); }catch(e){ return null; }
     if(!o || typeof o!=="object" || o.v!==1) return null;
-    var out={ answers:{}, best:{}, hints:{}, n:0 }, k;
+    var out={ answers:{}, best:{}, hints:{}, days:null, n:0 }, k;
     var A=(o.a&&typeof o.a==="object"&&!Array.isArray(o.a)) ? o.a : {};
     for(k in A){
       var r=A[k];
@@ -1550,6 +1901,15 @@
     for(k in B){ var bv=xferInt(B[k],100); if(RE_BESTKEY.test(k) && bv!=null) out.best[k]=bv; }
     var H=(o.h&&typeof o.h==="object"&&!Array.isArray(o.h)) ? o.h : {};
     for(k in H){ var hv=xferInt(H[k],100000); if(RE_QID.test(k) && hv!=null) out.hints[k]=hv; }
+    if(o.d&&typeof o.d==="object"&&!Array.isArray(o.d)){
+      out.days={};
+      for(k in o.d){
+        var d=o.d[k];
+        if(!RE_DAY.test(k) || !Array.isArray(d) || d.length!==2) continue;
+        var dn=xferInt(d[0],100000), dc=xferInt(d[1],100000);
+        if(dn!=null && dc!=null && dc<=dn) out.days[k]={ n:dn, c:dc };
+      }
+    }
     return out;
   }
   function copyText(text, done){
@@ -1595,7 +1955,7 @@
     if(!r){ xferSay("この文字は 読めませんでした。「記録を コピー」でコピーした文字を、すべて貼り付けてください。"); return false; }
     askBox("いまの学習記録を、貼り付けた記録に入れ替えます(解いた問題 "+r.n+"問分)。よろしいですか?", function(ok){
       if(!ok) return;
-      save={ answers:r.answers, best:r.best, decks:{}, hints:r.hints };
+      save={ answers:r.answers, best:r.best, decks:{}, hints:r.hints, days:r.days||save.days };
       persist(); renderHome(); closeXfer();
       toast("学習記録を 戻しました");
     });
@@ -1684,6 +2044,7 @@
     if(el("pick-overlay").classList.contains("show")){ closePick(); return; }
     if(el("xfer-overlay").classList.contains("show")){ closeXfer(); return; }
     var cur=activeScreen();
+    if(cur==="quiz" && memoOpen()){ setMemo(false); return; }
     if(cur==="quiz" && el("calc").classList.contains("show")){ toggleCalc(); return; }
     if(cur==="result"){
       // 解説閲覧=「一覧にもどる」/ 採点結果から=「採点結果にもどる」/ 練習=「ホームへ」
@@ -1698,6 +2059,7 @@
     var ap=nativePlugin("App","addListener");
     if(!ap) return;
     try{ ap.addListener("backButton", function(){ onBack(); }); }catch(e){}
+    try{ ap.addListener("pause", stopSpeak); }catch(e){}      // ほかのアプリへ移ったら 読み上げを止める
   }
 
   /* ---- はじめての つかいかた(初回の案内・2026-09-30) ----
@@ -1724,7 +2086,7 @@
     bodies:[
       "小学校の算数(1年〜6年)と中学校の数学(1年〜3年)を、4択の問題と解説で学び直すアプリです。\n9つの段階の、どこからでも始められます。\n問題と解説は、学習指導要領の内容にそって当団体が独自に作ったものです。学校・教科書会社・検定団体とは関係がありません。",
       "ホームの「📚 段階をえらんで練習」を押して、段階(小1〜中3)をえらびます。\n次に単元をえらぶと、その単元の問題が1問ずつ出ます。\n「▶ この段階をまとめて練習」を押すと、段階ぜんぶの中から出ます。\nひととおり出るまで、同じ問題はくり返しません。選択肢の並びは、出るたびに変わります。",
-      "選択肢を押すと、正解は緑、間違いは赤になり、そのあと解説に進みます。\n「次へ」で次の問題、「ホームへ」でホームにもどります。\n図は、押すと大きく見られます。\n問題の画面では、左上の「✕」でホームにもどれます。",
+      "選択肢を押すと、正解は緑、間違いは赤になり、そのあと解説に進みます。\n「次へ」で次の問題、「ホームへ」でホームにもどります。\n図は、押すと大きく見られます。\n問題の画面では、左上の「✕」でホームにもどれます。\n「🔊 読み上げる」で問題の文を声で聞けます(声が使えないときは出ません)。「✏️ 計算メモ」は指やペンで計算を書くところで、次の問題へ進むと消えます。",
       "「🎲 10問チャレンジ」は、段階をえらぶと その範囲から10問を続けて出し、最後にまとめて答え合わせをします。\n答え合わせの画面で番号のマスを押すと、その問題の解説を読めます。いちばん良かった点は「ベスト」として残ります。\n途中で「✕」を押すと中断でき、その回の答えは記録されません。\n間違えた問題は「🔁 間違えた問題を復習」で、もう一度解けます(最後に解いたときに間違えた問題が出ます)。",
       "「📖 解説を読む」では、段階と単元をえらぶと問題の一覧が出て、問題を押すと その解説を読めます。\n「前の問題」「次の問題」で順に読めます。\nここで読んでも、学習記録は変わりません。",
       "ホームの「やさしいモード なし」を押すと「やさしいモード あり」になります。\n練習と復習で、間違えた選択肢がうすくなり、残りから もう一度えらべます(正答率では不正解として数え、復習にも出てきます)。\n「💡 ヒント」で解説のポイントと手順を1つずつ見られ、「🔢 電卓」も使えます。\n10問チャレンジは、いつもどおりです。",
@@ -1801,6 +2163,18 @@
   el("easy-btn").addEventListener("click", toggleEasy);
   el("hint-btn").addEventListener("click", showHint);
   el("calc-btn").addEventListener("click", toggleCalc);
+  el("speak-btn").addEventListener("click", toggleSpeak);
+  el("memo-btn").addEventListener("click", function(){ setMemo(!memoOpen()); });
+  el("memo-close").addEventListener("click", function(){ setMemo(false); });
+  el("memo-pen").addEventListener("click", function(){ memoTool("pen"); });
+  el("memo-era").addEventListener("click", function(){ memoTool("era"); });
+  el("memo-undo").addEventListener("click", memoUndo);
+  el("memo-clear").addEventListener("click", memoClear);
+  memoWire(); memoButtons();
+  window.addEventListener("resize", memoRedraw);
+  // 画面を離れたら 読み上げを止める
+  if(document.addEventListener) document.addEventListener("visibilitychange", function(){ if(document.hidden) stopSpeak(); });
+  window.addEventListener("pagehide", stopSpeak);
   CALC_KEYS.forEach(function(k){
     var b=document.createElement("button");
     b.type="button"; b.textContent=k;
@@ -1877,6 +2251,8 @@
     kindOfTag:kindOfTag, unitName:unitName, unitsOf:unitsOf, markOf:markOf,
     setEasy:setEasy, toggleEasy:toggleEasy, cutHints:cutHints, showHint:showHint, hintTotal:hintTotal,
     calcEval:calcEval, calcPress:calcPress, toggleCalc:toggleCalc,
+    speechText:speechText, toggleSpeak:toggleSpeak, stopSpeak:stopSpeak, weekStats:weekStats,
+    setMemo:setMemo, memoDown:memoDown, memoMove:memoMove, memoUp:memoUp, memo:memo,
     openGuide:openGuide, guideDone:guideDone, GUIDE:GUIDE,
     encodeRecord:encodeRecord, decodeRecord:decodeRecord, openXfer:openXfer, closeXfer:closeXfer, importRecord:importRecord,
     peek:function(){ return { guide:(guideOpen ? guideOpen.page() : -1), mode:mode, seq:seq, seqIdx:seqIdx, current:current, order:order, picks:picks,
